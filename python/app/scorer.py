@@ -186,61 +186,10 @@ def calculate_score(candidate: CandidateProfile, jd_metadata: Dict[str, Any], ca
     semantic_score = max(0.0, min(1.0, semantic_score))
 
     # -------------------------------------------------------------
-    # STAGE 3: WEIGHTED MATCHING DETAILED METRICS
+    # STAGE 3: DEEP AGENT EVALUATION
     # -------------------------------------------------------------
     
-    # 1. Skill Match Score (1.0 if all present, otherwise percentage)
-    skill_score = 1.0
-    if jd_mandatory:
-        matched_mandatory = [s for s in jd_mandatory if s in cand_normalized_skills]
-        skill_score = len(matched_mandatory) / len(jd_mandatory)
-
-    # 2. Experience Match Score (Range-based matching)
-    exp_score = 1.0
-    warnings = []
-    # If candidate has years in [req_exp, req_exp + 4], perfect match (1.0)
-    # If candidate is senior by 5-9 years, slight overqualification penalty (0.85)
-    # If candidate is senior by >= 10 years, overqualification warning (0.70)
-    if cand_exp > req_exp + 9:
-        exp_score = 0.70
-        warnings.append(f"Overqualified: Candidate has {cand_exp} years of experience, but JD asks for {req_exp}")
-    elif cand_exp > req_exp + 4:
-        exp_score = 0.85
-        warnings.append(f"Moderately Overqualified: Candidate has {cand_exp} years of experience vs {req_exp} required")
-
-    # 3. Domain Relevance Score (keyword matches in text)
-    domain_score = 0.0
-    domain = jd_metadata["domain"].lower()
-    if domain != "generic":
-        text_to_search = (candidate_text + " " + candidate.summary).lower()
-        if domain in text_to_search:
-            domain_score = 1.0
-        else:
-            # check subkeywords
-            sub_kws = [k.strip() for k in domain.split() if len(k.strip()) > 3]
-            matches = sum(1 for kw in sub_kws if kw in text_to_search)
-            if sub_kws:
-                domain_score = min(1.0, (matches / len(sub_kws)) * 0.5)
-
-    # 4. Education Match Score
-    edu_score = 1.0
-    jd_edu_str = jd_metadata["education"].lower()
-    jd_edu_level = 0
-    for deg, level in DEGREE_HIERARCHY.items():
-        if deg in jd_edu_str:
-            jd_edu_level = level
-            break
-    
-    cand_edu_level = evaluate_degree_level(candidate.education)
-    if jd_edu_level > 0:
-        if cand_edu_level >= jd_edu_level:
-            edu_score = 1.0
-        else:
-            # partial score if they have a degree but lower
-            if cand_edu_level > 0:
-                edu_score = 0.5
-            else:
-                edu_score = 0.0
+    agent_result = get_deep_agent_score(candidate, jd_metadata, candidate_text)
 
     # Calculate overall weighted score out of 100
     w_skills = weights.get("mandatory_skill_match", 40)
@@ -249,46 +198,24 @@ def calculate_score(candidate: CandidateProfile, jd_metadata: Dict[str, Any], ca
     w_domain = weights.get("domain_relevance", 10)
     w_edu = weights.get("education_match", 5)
 
-    weighted_total = (
-        (skill_score * w_skills) +
-        (semantic_score * w_semantic) +
-        (exp_score * w_experience) +
-        (domain_score * w_domain) +
-        (edu_score * w_edu)
-    )
+    weighted_total = agent_result["score"]
 
     # Compute strengths and weaknesses for recruiter insight
-    strengths = []
-    weaknesses = []
-    
-    if skill_score == 1.0:
-        strengths.append("Matches all critical mandatory skills.")
-    if semantic_score > 0.75:
-        strengths.append("Strong semantic/conceptual fit for the description.")
-    if exp_score == 1.0:
-        strengths.append("Optimal professional experience range.")
-    if domain_score > 0.5:
-        strengths.append(f"Demonstrates prior experience in the requested domain ({jd_metadata['domain']}).")
-    if edu_score == 1.0 and cand_edu_level > 0:
-        strengths.append("Meets or exceeds minimum educational requirements.")
-
-    # weaknesses/gaps
-    if semantic_score < 0.60:
-        weaknesses.append("Moderate alignment in semantic resume contents.")
-    if domain_score == 0.0 and domain != "generic":
-        weaknesses.append(f"Lacks explicit mentions of domain keyword: '{domain}'.")
+    strengths = agent_result.get("strengths", [])
+    weaknesses = agent_result.get("weaknesses", [])
+    warnings = agent_result.get("warnings", [])
 
     return {
         "status": "matched",
         "rejections": [],
         "overall_score": round(weighted_total, 2),
-        "stage_scores": {
-            "mandatory_skill_match": round(skill_score * 100, 2),
+        "stage_scores": agent_result.get("stage_scores", {
+            "mandatory_skill_match": 0.0,
             "semantic_similarity": round(semantic_score * 100, 2),
-            "experience_match": round(exp_score * 100, 2),
-            "domain_relevance": round(domain_score * 100, 2),
-            "education_match": round(edu_score * 100, 2)
-        },
+            "experience_match": 0.0,
+            "domain_relevance": 0.0,
+            "education_match": 0.0
+        }),
         "warnings": warnings,
         "strengths": strengths,
         "weaknesses": weaknesses,

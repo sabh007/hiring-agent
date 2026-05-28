@@ -1,6 +1,6 @@
 {
   "vllm_base_url": "http://localhost:8000/v1",
-  "llm_model": "google/gemma-2-4b-it",
+  "llm_model": "google/gemma-4-E4B-it",
   "embedding_model": "BAAI/bge-small-en-v1.5",
   "llm_temperature": 0.1,
   "llm_max_tokens": 2048,
