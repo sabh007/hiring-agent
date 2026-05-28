@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: hiring-agent
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8081
+
+logging:
+  level:
+    root: INFO
+    com.hiring: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: data/logs/java_application.log
