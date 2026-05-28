@@ -4,15 +4,7 @@ from unittest.mock import patch
 from python.app.deep_agent import get_deep_agent_score
 from python.app.schemas import CandidateProfile
 
-# Minimal mock CandidateProfile (assuming dataclass with fields used)
-class MockCandidate(CandidateProfile):
-    def __init__(self):
-        self.candidate_id = "cand123"
-        self.name = "John Doe"
-        self.summary = "Experienced software engineer with Python and Java."
-        self.skills = ["Python", "Java"]
-        self.experience_years = 5
-        self.education = ["Bachelor of Science"]
+# We will instantiate CandidateProfile directly in the test case instead of subclassing it.
 
 # Mock agent that returns a simple dict
 class MockAgent:
@@ -35,7 +27,14 @@ class TestDeepAgent(unittest.TestCase):
     @patch("python.app.deep_agent_harness.get_scoring_agent")
     def test_get_deep_agent_score(self, mock_get_agent):
         mock_get_agent.return_value = MockAgent()
-        cand = MockCandidate()
+        cand = CandidateProfile(
+            candidate_id="cand123",
+            name="John Doe",
+            summary="Experienced software engineer with Python and Java.",
+            skills=["Python", "Java"],
+            experience_years=5,
+            education=["Bachelor of Science"]
+        )
         jd_meta = {
             "mandatory_skills": ["python", "java"],
             "min_experience": 3,

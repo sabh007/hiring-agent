@@ -1,0 +1,18 @@
+{
+  "5ddc044419d81a24a1f7a377db8fa1c678bc8dd7e606bdae62d1c06254521ba8" : {
+    "sender" : "recruiter@example.com",
+    "subject" : "Resume Submission",
+    "filename" : "candidate_alice.pdf",
+    "size" : 1024,
+    "sha256" : "hash1",
+    "timestamp" : "20260528_120000"
+  },
+  "a4bbe4296ea5c2c272c4ac5dfa8ed22d37d52fe14a9e587e62c5053223d71eb7" : {
+    "sender" : "recruiter@example.com",
+    "subject" : "Resume Submission",
+    "filename" : "candidate_alice.pdf",
+    "size" : 1024,
+    "sha256" : "dummy_sha256_hash_value_123",
+    "timestamp" : "20260528_120000"
+  }
+}

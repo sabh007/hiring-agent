@@ -18,5 +18,14 @@
     "experience_match": 20,
     "domain_relevance": 10,
     "education_match": 5
-  }
+  },
+  "smtp_enabled": false,
+  "smtp_host": "smtp.example.com",
+  "smtp_port": 587,
+  "smtp_ssl": true,
+  "smtp_username": "recruiter@example.com",
+  "smtp_password": "password",
+  "smtp_from": "recruiter@example.com",
+  "smtp_to": "hiring.manager@example.com"
 }
+

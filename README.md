@@ -1,126 +1,10 @@
 # AI Resume Shortlisting System
 
-A premium, production‑grade, local AI‑powered resume shortlisting system that runs entirely on Windows laptops. It ingests resumes, extracts structured data, scores candidates against job descriptions, and produces an interactive glass‑morphic recruiter dashboard.
+A modular, production‑quality local AI‑powered Resume Shortlisting System for Windows execution. This system processes resumes from a POP3 inbox, extracts raw text, performs layout-aware OCR fallback using PaddleOCR, generates structured candidate profiles using a local **LangChain DeepAgent**, runs a deterministic 3-stage compatibility scoring engine, compiles interactive recruiter HTML dashboards, and transmits daily shortlist summary reports via SMTP.
 
 ---
 
-## 📦 Project Overview
-- **Core languages**: Java (Spring Boot) for ingestion, Python (FastAPI) for AI scoring.
-- **LLM**: Local Gemma 2 4B via vLLM (or Ollama) wrapped in a LangChain **DeepAgent** for rich narrative analysis.
-- **Embeddings**: BAAI/bge‑small‑en‑v1.5 (local NumPy files).
-- **Storage**: Pure filesystem – no external DB, easy to inspect and version.
-- **Extensibility**: Architecture leaves hooks for custom tools, monitoring, and external integrations.
-
----
-
-## 🛠️ Prerequisites
-1. **Java JDK 21** – ensure `java` is on your PATH.
-2. **Python 3.10+** – ensure `python` is on your PATH.
-3. **Local LLM server** – either:
-   - `vllm serve google/gemma-2-4b-it --port 8000`
-   - or `ollama run gemma2:4b` (adjust `system_config.json`).
-4. **Git** (optional, for cloning).
-
----
-
-## 🚀 Quick Start (Run the Project)
-1. **Clone / open the workspace**
-   ```bash
-   cd "C:\Users\sabh0\Desktop\workspace\hiring agent"
-   ```
-2. **Configure** – edit `data/config/system_config.json` if you change ports or model names.
-3. **Start the Python AI Service**
-   ```bash
-   python\run_python.bat
-   ```
-   This script creates a virtual‑env, installs `requirements.txt`, and launches FastAPI at `http://localhost:8082`.
-4. **Start the Java Ingestion Service** (in a second terminal)
-   ```bash
-   java\run_java.bat
-   ```
-   It compiles the Spring Boot app and begins polling `data/inbox` for new resumes.
-5. **Drop data**
-   - Place job description txt files under `data/jds/`.
-   - Copy resumes (PDF/DOCX/TXT) into `data/inbox/`.
-6. **View results**
-   Open a browser to `http://localhost:8082/reports/latest` to see the glass‑morphic HTML dashboard.
-
----
-
-## 🧪 End‑to‑End Testing with Mock Services
-The repository ships a lightweight **mock services guide** (`docs/mock_services.md`). It describes how to run the system with deterministic, offline mocks for both the Java ingestion pipeline and the Python DeepAgent scorer. The mocks:
-- Bypass the actual LLM call and instead return a prepared JSON payload.
-- Replace the OCR step with a no‑op.
-- Allow CI pipelines to verify the full flow without GPU or external services.
-
-### Running the Mock Test
-```bash
-# 1️⃣ Install test dependencies (already in requirements.txt)
-python -m pip install -r python/requirements.txt
-
-# 2️⃣ Run the mock‑enabled FastAPI server
-python -m pytest python/app/test_deep_agent.py   # validates DeepAgent wrapper
-
-# 3️⃣ Execute the end‑to‑end script (provided in docs/mock_services.md)
-bash docs/run_mock_end_to_end.sh
-```
-The script:
-1. Starts the mock FastAPI (uses a fixture that replaces the DeepAgent with a simple function returning a static score).
-2. Launches the Java service with a `--mock` flag (the Spring Boot app reads `system_config.json.mock` to skip real email/POP3 handling).
-3. Drops a sample resume and JD from `data/mock/`.
-4. Waits for processing and finally opens the generated HTML report.
-
-All mock artefacts live under `data/mock/` and are version‑controlled alongside the code.
-
----
-
-## 📁 Directory Layout (high‑level)
-```
-Hiring‑Agent/
-├─ java/                # Spring Boot source (ingestion, duplicate check)
-├─ python/              # FastAPI AI service
-│   ├─ app/            # core modules (deep_agent, scorer, schemas)
-│   └─ tests/          # unit & integration tests (including mock service tests)
-├─ data/                # persistent filesystem storage
-│   ├─ inbox/           # incoming resumes (or mock files)
-│   ├─ jds/             # job description txt files
-│   └─ mock/            # deterministic mock inputs/outputs
-├─ docs/                # documentation, mock_services.md, architecture diagrams
-└─ README.md           # this file
-```
-
----
-
-## 🤖 DeepAgent Design Pattern Compliance
-- **Factory harness (`deep_agent_harness.py`)** creates the agent with a clear system prompt and isolates model configuration.
-- **No direct LLM client code** lives in business logic (`deep_agent.py`); it only calls `get_scoring_agent()`.
-- **Extensible tools list** – `create_deep_agent(..., tools=[])` placeholder for future custom tool injection.
-- **Pure function interface** – `get_deep_agent_score()` is deterministic given the same inputs, facilitating unit testing.
-- **Error handling** – normalises string/JSON responses, falls back to computed numeric metrics.
-
----
-
-## 📚 Further Documentation
-- **Mock Services Guide** – `docs/mock_services.md`
-- **Architecture Diagram** – see `docs/architecture.mermaid`
-- **API Reference** – generated by FastAPI OpenAPI at `http://localhost:8082/docs`.
-
----
-
-## 🙋‍♀️ Next Steps for You
-- Review `docs/mock_services.md` for the exact command lines and sample JSON payloads.
-- If you need to add custom tools to the DeepAgent, edit `deep_agent_harness.py` to import your functions and list them in the `tools` argument.
-- For production, replace the mock LLM endpoint with your own GPU‑accelerated server.
-
-Happy hiring! 🚀
-
-A production-quality, high-performance, and modular local AI-powered Resume Shortlisting System running completely on Windows laptops. This system processes resumes from a POP3 inbox (or local files dropped in `data/inbox`), standardizes extracted text, uses local PaddleOCR for scanned PDFs, performs local vLLM AI extraction (Gemma 2 4B), generates local embeddings (BAAI/bge-small-en-v1.5), runs a 3-Stage Scoring Pipeline, and renders interactive glassmorphic recruiter HTML dashboards.
-
----
-
-## High-Level Architecture
-
-The system utilizes a decoupled microservices architecture with local storage for low memory footprint and high inspectability.
+## 📦 High-Level Architecture
 
 ```
                   +--------------------------------+
@@ -132,7 +16,7 @@ The system utilizes a decoupled microservices architecture with local storage fo
 |                   Java Spring Boot Ingestion Service             |
 |                                                                  |
 |   1. Duplicate check (fingerprint processed_emails.json)        |
-|   2. PDF / DOC / DOCX Parsing (Apache PDFBox / Apache POI)       |
+|   2. PDF / DOC / DOCX Ingestion (Apache PDFBox / Apache POI)     |
 |   3. Standardize & clean raw text                                |
 |   4. Low-Quality heuristic -> Trigger Python PaddleOCR Fallback   |
 |   5. Forward cleaned raw_text to Python AI Service API           |
@@ -146,233 +30,152 @@ The system utilizes a decoupled microservices architecture with local storage fo
 |   2. Local BAAI/bge-small-en-v1.5 -> Candidate & JD Embeddings   |
 |   3. 3-Stage Score Engine (Hard Filters, Cosine, Weights)        |
 |   4. Jinja2 Compiler -> Interactive recruiter HTML Dashboard     |
-|   5. Expose REST APIs for visual candidate inspection            |
+|   5. SMTP Notifier -> Transmit summary email with rankings        |
+|   6. Expose REST APIs for visual candidate inspection            |
 +------------------------------------------------------------------+
 ```
 
 ---
 
-## Directory Structure Layout
-
-The system uses a clean local filesystem for persistent storage.
-
-```
-hiring-agent/
-├── build.gradle            # Gradle build configuration
-├── settings.gradle         # Gradle settings
-├── run_java.bat            # Windows runner for Java Ingestion service
-├── src/                    # Spring Boot JDK 21 source codes
-│   └── main/
-│       ├── java/com/hiring/
-│       │   ├── HiringAgentApplication.java   # App bootstrap & folder initializer
-│       │   ├── config/SystemConfig.java      # Dynamic configuration loader
-│       │   ├── model/                        # Duplicate fingerprints & signals
-│       │   ├── service/                      # Ingestion, Parsers, and clients
-│       │   └── scheduler/IngestionScheduler.java # Loop scheduler (Virtual Threads)
-│       └── resources/application.yml         # Spring configuration
-├── python/                 # Python AI Service
-│   ├── app/
-│   │   ├── main.py         # FastAPI endpoints and orchestration
-│   │   ├── config.py       # JSON configuration reloader
-│   │   ├── ocr.py          # PaddleOCR fallback module
-│   │   ├── extractor.py    # OpenAI client with Regex-based recovery
-│   │   ├── scorer.py       # 3-Stage Scoring engine
-│   │   ├── reporter.py     # Jinja2 recruiter HTML compiler
-│   │   └── schemas.py      # Pydantic schemas
-│   ├── templates/
-│   │   └── report_template.html # Glassmorphism recruiter dashboard
-│   ├── requirements.txt    # Python requirements list
-│   └── run_python.bat      # Windows virtual-env setup & FastAPI runner
-└── data/                   # PERSISTENT LOCAL FILESYSTEM STORAGE
-    ├── inbox/              # Drop raw resumes / ZIP files here to test!
-    ├── resumes/            # Clean copies renamed as cand_xxxx.ext
-    ├── parsed/             # Structured JSON candidate profiles
-    ├── raw_text/           # Standardized raw text
-    ├── embeddings/         # Local NumPy binary embeddings (.npy)
-    ├── scores/             # Matching score metrics per JD
-    ├── reports/            # Compiled recruiter HTML reports
-    ├── jds/                # Job descriptions txt files
-    ├── processed/          # Email fingerprint processed_emails.json
-    ├── logs/               # Application execution log files
-    └── config/             # System configuration system_config.json
-```
+## 🛠️ Prerequisites
+1. **Java JDK 21**: Verify that `java` is configured in your environment PATH.
+2. **Python 3.10+**: Verify that `python` is configured in your environment PATH.
+3. **Local LLM Server**: Start a local OpenAI-Compatible inference server on port `8000`.
+   - vLLM option: `vllm serve google/gemma-2-4b-it --port 8000`
+   - Ollama option: `ollama run gemma2:4b` (ensure port is mapped and update `system_config.json`).
+4. **Git**: Optional (for codebase cloning).
 
 ---
 
-## Windows Setup Instructions & Installation
+## ⚙️ Configuration Reference (`data/config/system_config.json`)
 
-### Prerequisites
-1. **Java JDK 21**: Make sure JDK 21 is installed and `java` is in your environment PATH variables.
-2. **Python 3.10+**: Make sure Python is installed and `python` is in your environment PATH variables.
-3. **vLLM / Inference Server**: Ensure you have a local OpenAI-Compatible inference server running on port `8000`.
-   - If using Ollama: `ollama run gemma2:4b` (port `11434` or mapped, update `system_config.json` accordingly).
-   - If using vLLM: `vllm serve google/gemma-2-4b-it --port 8000`.
-   - If using LM Studio: Start local server on port `8000` with Gemma 2 4B loaded.
+All runtime options are managed in a single, dynamically reloaded config file at `data/config/system_config.json`.
 
-### Step 1: Clone/Extract Workspace
-Set this repository in your local folder: `c:\Users\sabh0\Desktop\workspace\hiring agent`.
+| Property | Type | Default Value | Description |
+|:---|:---|:---|:---|
+| `vllm_base_url` | String | `"http://localhost:8000/v1"` | Port address of your local LLM engine. |
+| `llm_model` | String | `"google/gemma-2-4b-it"` | Name of the vLLM model to query. |
+| `embedding_model` | String | `"BAAI/bge-small-en-v1.5"` | Local model used for vector generation. |
+| `llm_temperature` | Float | `0.1` | Controls generation temperature. |
+| `llm_max_tokens` | Integer | `2048` | Max completion bounds. |
+| `max_parallel_llm_requests` | Integer | `2` | Bounded executor capacity to prevent GPU overload. |
+| `ocr_enabled` | Boolean | `true` | Enables local PaddleOCR when text extraction yields poor quality. |
+| `use_mock_agent` | Boolean | `false` | When true, runs Python scorer in offline mock mode (no GPU needed). |
+| `mock_ingest` | Boolean | `false` | When true, runs Java ingestion in offline mock mode. |
+| **Email Source (POP3)** | | | |
+| `pop3_enabled` | Boolean | `true` | Enables POP3 email mailbox polling. |
+| `pop3_host` | String | `"pop.example.com"` | POP3 server address containing incoming resumes. |
+| `pop3_port` | Integer | `995` | Secure POP3 port. |
+| `pop3_ssl` | Boolean | `true` | Use secure socket connections for email polling. |
+| `pop3_username` | String | `"recruiter@example.com"` | **Whose email account receives resumes**: System polls this box for attachments. |
+| `pop3_password` | String | `"password"` | Secure password/auth token for POP3. |
+| `pop3_poll_interval_ms` | Integer | `60000` | Ingestion cycle delay interval. |
+| **Email Summary (SMTP)** | | | |
+| `smtp_enabled` | Boolean | `false` | Enable daily shortlisting summary emails. |
+| `smtp_host` | String | `"smtp.example.com"` | Outbound SMTP mail server. |
+| `smtp_port` | Integer | `587` | Outbound secure SMTP port (TLS/SSL). |
+| `smtp_ssl` | Boolean | `true` | Connect to SMTP using SSL wrapper. |
+| `smtp_username` | String | `"recruiter@example.com"` | Outbound email auth account name. |
+| `smtp_password` | String | `"password"` | Outbound email auth account password. |
+| `smtp_from` | String | `"recruiter@example.com"` | Outbound sender email address. |
+| `smtp_to` | String | `"hiring.manager@example.com"` | **To Whom the daily summary gets sent**: Recipient recruiter/manager. |
+| **3-Stage Scoring Weights** | | | |
+| `scoring_weights.mandatory_skill_match` | Integer | `40` | Percentage weight of mandatory skills match. |
+| `scoring_weights.semantic_similarity` | Integer | `25` | Percentage weight of dense embedding match. |
+| `scoring_weights.experience_match` | Integer | `20` | Percentage weight of range-based experience match. |
+| `scoring_weights.domain_relevance` | Integer | `10` | Percentage weight of domain keyword frequency. |
+| `scoring_weights.education_match` | Integer | `5` | Percentage weight of educational hierarchy level. |
 
-### Step 2: Configure System Settings
-Edit `data/config/system_config.json` to change weights, LLM base URL, models, or supply POP3 inbox credentials:
-```json
-{
-  "vllm_base_url": "http://localhost:8000/v1",
-  "llm_model": "google/gemma-2-4b-it",
-  "embedding_model": "BAAI/bge-small-en-v1.5",
-  "llm_temperature": 0.1,
-  "pop3_poll_interval_ms": 10000
-}
-```
-*Note: If no POP3 inbox is configured, the system gracefully bypasses email fetching and operates in "Local Ingest" mode, automatically checking `data/inbox` for dropped resumes!*
+---
 
-### Step 3: Run the Python AI Service
-Double-click or run from command prompt:
+## 📬 Email Workflows & Routing Details
+
+The system manages two distinct email pipelines:
+
+1. **Incoming Resumes Ingestion (POP3)**
+   - **Source Account**: Configured via `pop3_username` (e.g., `recruiter@example.com`).
+   - **Flow**: Candidates send emails containing their resume attachments directly to this account. The Java Ingestion Service polls this mailbox, downloads PDF/DOCX/DOC attachments, verifies the contents against resume heuristic checks, calculates content hashes, and stores duplicate fingerprint keys inside `data/processed/processed_emails.json` to prevent duplicate indexing.
+   - **Local Inbox Drop**: If POP3 credentials are set to default placeholders, the Java Service operates in `"Local Ingest"` mode, scanning `data/inbox` for dropped resume files (PDF, DOCX, DOC, or TXT).
+
+2. **Daily Shortlisting Summary Reports (SMTP)**
+   - **Sender Account**: Configured via `smtp_from` / `smtp_username` (e.g., `recruiter@example.com`).
+   - **Recipient Account**: Configured via `smtp_to` (e.g., `hiring.manager@example.com`). This represents the hiring manager or recruiter who reviews shortlist candidates.
+   - **Flow**: Whenever new candidate shortlists are generated, the system creates a daily compiled HTML summary, lists top candidate rankings for each job opening (JD), lists their strengths and missing skills, logs the email output locally to `data/logs/email_summary_<date>.json` for complete inspectability, and transmits it along with the full attached recruiter dashboard HTML report to the recipient.
+
+---
+
+## 🚀 Execution Guide (Running All Services)
+
+To run the full pipeline locally, follow these steps:
+
+### 1. Start the Python FastAPI Service
+From a command prompt, run:
 ```bash
-c:\Users\sabh0\Desktop\workspace\hiring agent\python\run_python.bat
+python\run_python.bat
 ```
 This batch script will:
-1. Create a local virtual environment (`.venv`).
-2. Activate it.
-3. Install/upgrade pip and run `pip install -r requirements.txt`.
-4. Start the FastAPI server on `http://localhost:8082` with hot reloading enabled.
+- Establish a local virtual environment (`.venv`) if not present.
+- Activate the virtual environment.
+- Install or upgrade dependencies specified in `requirements.txt`.
+- Start the FastAPI backend on `http://localhost:8082` with hot-reloading.
 
-### Step 4: Run the Java Ingestion Service
-Open a second command prompt/powershell and run:
+### 2. Start the Java Ingestion Service
+From a second command prompt, run:
 ```bash
-c:\Users\sabh0\Desktop\workspace\hiring agent\run_java.bat
+java\run_java.bat
 ```
-This will compile the Java Spring Boot service and start a background thread polling `data/inbox` every 10 seconds.
+This compiles the Spring Boot project using Gradle and runs the background scheduler, polling POP3 or checking the local drop folder `data/inbox` every 60 seconds (or your configured interval).
 
 ---
 
-## End-to-End Execution Flow
+## 🧪 Testing Guide (Verifying All Services)
 
-1. **Job Placement**: Drop job description text files inside `data/jds/` (e.g. the pre-populated `backend_engineer.txt`).
-2. **Resume Dropping**: Copy resume files (PDF, DOCX, DOC, or TXT) inside `data/inbox/` (we pre-populated `candidate_alice.txt` and `candidate_bob.txt`).
-3. **Ingestion Loop**:
-   - The Java Service detects these files.
-   - It performs duplicate checking and renames them to `cand_0001.txt`, `cand_0002.txt` under `data/resumes/`.
-   - It cleans and extracts raw text, saving it under `data/raw_text/`.
-   - If a PDF lacks readable text, it triggers `PaddleOCR` Fallback via Python service.
-   - It posts the parsed candidate text to the Python API endpoint `/candidates/process`.
-4. **AI Processing**:
-   - The Python AI Service runs Gemma 2 4B to extract structured details, saving it as `data/parsed/cand_xxxx.json`.
-   - It computes BAAI embeddings and Cosine Similarity.
-   - It runs the 3-Stage scoring engine (Experience checks, skill mappings, weights).
-   - It compiles a beautiful interactive `latest.html` report under `data/reports/`.
-5. **Recruiter Inspection**: Open your browser and go to `http://localhost:8082/reports/latest` to access the Recruiter Dashboard!
+Both the Java and Python codebases contain self-contained unit and integration test suites that can be executed offline.
+
+### 1. Java Ingestion & Fingerprint Test
+Verify duplicate checking and Jakarta Mail integrations by running JUnit tests:
+```bash
+.\gradlew.bat test
+```
+The test results and coverage data will compile locally under `build/reports/tests/test/index.html`.
+
+### 2. Python Scorer & DeepAgent Wrapper Test
+Verify that the LangChain DeepAgent wrapper compiles and maps schemas correctly without needing a real LLM:
+```bash
+# Make sure virtual environment is activated
+python\.venv\Scripts\activate.bat
+python -m unittest python/app/test_deep_agent.py
+```
+
+### 3. End-to-End Mock Ingestion Cycle
+For completely deterministic offline testing without hitting POP3 or local LLMs:
+1. Open `data/config/system_config.json` and adjust:
+   ```json
+   "use_mock_agent": true,
+   "mock_ingest": true
+   ```
+2. Start the mock FastAPI server:
+   ```bash
+   python\run_python.bat
+   ```
+3. Run the mock Java pipeline:
+   ```bash
+   java\run_java.bat --mock
+   ```
+4. Access `http://localhost:8082/reports/latest` to inspect the generated dashboard featuring mock candidates Alice Vance and Bob Vance.
 
 ---
 
-## 3-Stage Scoring Pipeline
-
-The scoring logic is deterministic, inspectable, and completely configurable:
-
-```
-+-----------------------------------------------------------------+
-| STAGE 1: HARD FILTERS                                           |
-| Excludes candidate immediately (Score = 0%) if:                  |
-| - Candidate Exp < JD Min Exp                                    |
-| - Candidate is missing critical mandatory skills                |
-+-------------------------------+---------------------------------+
-                                | Pass
-                                v
-+-----------------------------------------------------------------+
-| STAGE 2: SEMANTIC SIMILARITY                                    |
-| Computes Cosine Similarity between Candidate Summary + Skills    |
-| and the Job Description using BAAI/bge-small-en-v1.5.           |
-+-------------------------------+---------------------------------+
-                                | Compute Metrics
-                                v
-+-----------------------------------------------------------------+
-| STAGE 3: WEIGHTED MATCHING                                      |
-| Combines sub-scores:                                            |
-| - Mandatory Skill Match: 40% (% of mandatory skills possessed)   |
-| - Semantic Cosine Similarity: 25%                              |
-| - Experience Range Match: 20%                                   |
-| - Domain Relevance Check: 10% (Keyword domain alignment)        |
-| - Education Match Check: 5% (Degree hierarchy match)           |
-+-------------------------------+---------------------------------+
-                                | Maximize Insight
-                                v
-                Interactive compatibility report generated!
-```
-
-### Experience Range-Based Matching
-Avoids naive sorting (e.g. matching an 18-year senior engineer for a junior dev job):
-- If `Candidate Exp` is within `[JD Min, JD Min + 4]` -> Full `1.0` Experience score.
-- If `Candidate Exp` is senior by `5-9` years -> `0.85` score + "Moderately Overqualified" warnings.
-- If `Candidate Exp` is senior by `>= 10` years -> `0.70` score + "Massively Overqualified" warning flags.
+## 📊 Viewing the UI Dashboard Reports
+Recruiters and hiring managers can visually inspect all active candidates, jobs, compatibility scores, and narrative strengths/weaknesses directly through the web UI:
+- Open your browser and navigate to: `http://localhost:8082/reports/latest`
+- To fetch structured raw profiles, call: `GET http://localhost:8082/candidates`
+- To download a candidate's original resume file: `GET http://localhost:8082/candidates/{id}/resume`
+- To inspect specific match scores: `GET http://localhost:8082/scores`
 
 ---
 
-## Example Outputs
-
-### 1. Structured Candidate Profile (`data/parsed/cand_0001.json`)
-```json
-{
-  "candidate_id": "cand_0001",
-  "name": "Alice Vance",
-  "email": "alice.vance@email.com",
-  "phone": "+1-555-0199",
-  "location": "Chicago, IL",
-  "linkedin": "https://linkedin.com/in/alicevance",
-  "github": "https://github.com/alicev",
-  "summary": "Highly motivated Senior Backend Developer with 5 years of experience building scalable web applications. Expert in Java systems, Spring Boot, and PostgreSQL.",
-  "skills": ["Java", "Spring Boot", "SQL", "REST API", "Docker", "Kubernetes", "AWS", "Python"],
-  "experience_years": 5.0,
-  "companies": ["E-Commerce Corp", "DevSolutions LLC"],
-  "education": ["Bachelor of Science in Computer Science - University of Illinois"],
-  "projects": ["REST APIs microservices migration"],
-  "certifications": [],
-  "current_company": "E-Commerce Corp",
-  "current_title": "Lead Backend Engineer",
-  "notice_period_days": 30,
-  "current_ctc": null,
-  "expected_ctc": null,
-  "confidence_score": 0.95
-}
-```
-
-### 2. Match Scores Result (`data/scores/cand_0001_backend_engineer.json`)
-```json
-{
-  "status": "matched",
-  "rejections": [],
-  "overall_score": 96.25,
-  "stage_scores": {
-    "mandatory_skill_match": 100.0,
-    "semantic_similarity": 85.0,
-    "experience_match": 100.0,
-    "domain_relevance": 100.0,
-    "education_match": 100.0
-  },
-  "warnings": [],
-  "strengths": [
-    "Matches all critical mandatory skills.",
-    "Strong semantic/conceptual fit for the description.",
-    "Optimal professional experience range.",
-    "Demonstrates prior experience in the requested domain (E-commerce).",
-    "Meets or exceeds minimum educational requirements."
-  ],
-  "weaknesses": [],
-  "missing_skills": []
-}
-```
-
----
-
-## Strategy Details
-
-### Threading Strategy
-- **Java Ingest**: Uses Spring Boot virtual threads (`spring.threads.virtual.enabled: true`) via a bounded Per-Task Executor (`Executors.newVirtualThreadPerTaskExecutor()`). This ensures high-throughput file copying, ZIP extraction, and API POST calls without blocking OS threads or bottlenecking a Windows host CPU.
-- **Python Inference**: Employs single-threaded request queues for the LLM to prevent vLLM server overloading. This bounds maximum concurrency (config `max_parallel_llm_requests`) to respect laptop GPU/RAM boundaries.
-
-### Logging Strategy
-- **Java Service**: Outputs structured, timestamped logs using Logback to `data/logs/java_application.log`.
-- **Python Service**: Integrates FastAPI standard logs directly visible on uvicorn CLI to inspect extractions.
-- **Inspectability**: Recruiter-friendly raw files, matched score metrics, and parsed JSON profiles are persisted and can be viewed directly under `data/`.
-
-### Retry and Recovery Strategy
-- **Ingestion Resiliency**: Pipeline never crashes. If a PDF is corrupted, or Java text extraction crashes, it falls back to PaddleOCR. If OCR fails, the file is logged and moved to processed folder with an error warning.
-- **LLM Recovery**: If Gemma outputs malformed JSON, a regex handler extracts bracket segments `{ ... }`. If that fails, a 2-attempt retry is made. If the local LLM goes completely offline, a deterministic regex parser takes over to complete the candidate profile structure so the system continues operating smoothly.
+## 🤖 LangChain DeepAgent Design Pattern Compliance
+- **Factory Harness (`deep_agent_harness.py`)**: Reusable model instantiation utilizing a local `ChatOpenAI` configuration.
+- **No Direct LLM Bindings**: `deep_agent.py` acts as a pure function wrapper. It isolates LLM completion logic from general scoring pipelines.
+- **Robust Outbound Sanitization**: Implements custom regex bounds parsing if the model generates loose JSON output, falling back to computed base metrics to ensure the shortlisting service remains online.

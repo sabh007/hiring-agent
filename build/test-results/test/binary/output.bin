@@ -1,0 +1,2 @@
+ƒ15:39:19.085 [Test worker] INFO com.hiring.service.DuplicateDetector -- No existing email fingerprint file found. Starting fresh.
+™15:39:19.327 [Test worker] INFO com.hiring.service.DuplicateDetector -- Loaded 1 processed email fingerprints from data/processed/processed_emails.json

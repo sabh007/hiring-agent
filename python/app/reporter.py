@@ -125,3 +125,11 @@ def generate_recruiter_report():
         f.write(html_content)
 
     print(f"Recruiter HTML report successfully generated at {report_file} and latest.html")
+
+    # 5. Trigger Daily Summary Email Notification
+    try:
+        from python.app.notifier import send_daily_summary_email
+        send_daily_summary_email(len(candidates), len(jds), jds, scores)
+    except Exception as email_err:
+        print(f"Failed to trigger email notification: {email_err}")
+
