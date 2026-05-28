@@ -1,0 +1,14 @@
+Title: Data Engineer
+Min Experience: 4
+Mandatory Skills: Python, SQL, Kubernetes, AWS, Spark
+Domain: Healthcare
+Education: Master
+Description:
+We are looking for a Senior Data Engineer to manage big data pipelines, data warehouses, and analytics storage.
+Key requirements:
+- Over 4 years of data engineering experience.
+- Expert-level Python programming and SQL query optimization.
+- Experience with Big Data tools like Apache Spark, Hadoop, or Kafka.
+- Cloud architecture knowledge (AWS, GCP, or Azure).
+- Orchestration skills using Airflow or Kubernetes (K8s).
+- Domain background in Healthcare data privacy/analytics is highly beneficial.

@@ -1,0 +1,30 @@
+Alice Vance
+Email: alice.vance@email.com
+Phone: +1-555-0199
+LinkedIn: https://linkedin.com/in/alicevance
+GitHub: https://github.com/alicev
+Location: Chicago, IL
+
+Professional Summary:
+Highly motivated Senior Backend Developer with 5 years of professional experience building scalable web applications and enterprise services. Expert in Java systems, Spring Boot framework, and transactional databases. Passionate about writing clean, maintainable code and optimizing system performance in cloud environments.
+
+Core Technical Skills:
+- Languages: Java (8/11/17), Python, SQL
+- Frameworks: Spring Boot, Spring MVC, Spring Data, Hibernate, FastAPI
+- Databases: PostgreSQL, MySQL, Redis
+- Tools & Cloud: AWS (S3, EC2, RDS), Docker, Kubernetes, Git, Jenkins, REST APIs
+
+Work Experience:
+Lead Backend Engineer | E-Commerce Corp | 2023 - Present
+- Designed and built high-performance backend REST APIs using Java and Spring Boot, supporting 100k+ daily transactions.
+- Migrated legacy monolithic services into modern Spring-based microservices, reducing server response times by 35%.
+- Implemented robust SQL queries and schema optimizations in PostgreSQL, resolving database deadlock issues.
+- Integrated payment gateways and external merchant systems into the core checkout pipeline.
+
+Software Engineer | DevSolutions LLC | 2021 - 2023
+- Built and maintained RESTful APIs using Java, Spring, and Hibernate.
+- Set up continuous integration and deployment pipelines using Jenkins and Docker.
+- Collaborated with frontend engineers to integrate React components with Spring backend endpoints.
+
+Education:
+Bachelor of Science in Computer Science | University of Illinois at Chicago | 2017 - 2021

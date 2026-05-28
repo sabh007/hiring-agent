@@ -1,0 +1,13 @@
+Title: Frontend Engineer
+Min Experience: 2
+Mandatory Skills: JavaScript, TypeScript, React, HTML, CSS
+Domain: Finance
+Education: Bachelor
+Description:
+We are looking for a Frontend Web Developer to build beautiful, responsive, and interactive user interfaces.
+Key requirements:
+- Over 2 years of professional UI/UX development experience.
+- Strong skills in modern web languages: JavaScript (ES6+), TypeScript, HTML5, and CSS3.
+- Advanced expertise with the React framework and hooks.
+- Familiarity with TailwindCSS or modern UI styling.
+- Experience in Finance or trading dashboards is a plus.

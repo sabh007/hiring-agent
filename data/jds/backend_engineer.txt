@@ -1,0 +1,14 @@
+Title: Backend Engineer
+Min Experience: 3
+Mandatory Skills: Java, Spring Boot, SQL, REST API
+Domain: E-commerce
+Education: Bachelor
+Description:
+We are looking for a skilled Backend Software Engineer to join our high-scale product team.
+You will be designing, building, and maintaining transactional REST APIs using modern frameworks.
+Key requirements:
+- Over 3 years of professional backend software development experience.
+- Production-grade familiarity with Java (17/21) and the Spring Boot framework.
+- Core database experience with SQL (PostgreSQL, MySQL).
+- Prior experience building scalable microservices and APIs.
+- Domain experience in E-commerce platforms or payment gateways is highly preferred.

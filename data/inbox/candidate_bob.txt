@@ -1,0 +1,28 @@
+Bob Vance
+Email: bob.vance@email.com
+Phone: +1-555-0188
+LinkedIn: https://linkedin.com/in/bobvance
+GitHub: https://github.com/bobv
+Location: Boston, MA
+
+Professional Summary:
+Enthusiastic Frontend Web Developer with 2.5 years of experience crafting visually stunning and highly responsive user interfaces. Specialized in React, JavaScript, TypeScript, and modern CSS practices. Dedicated to building accessible, standard-compliant, and recruiter-friendly web platforms.
+
+Technical Skills:
+- Web Languages: JavaScript (ES6+), TypeScript, HTML5, CSS3, Sass
+- Frameworks & Libs: React.js, Next.js, Redux Toolkit, TailwindCSS
+- Tools & Deploy: Git, Webpack, Vite, Vercel, Netlify
+
+Work Experience:
+Frontend Developer | FinanceCorp | 2024 - Present
+- Created responsive financial dashboards and real-time stock-tracking charts using React and TypeScript.
+- Integrated TailwindCSS to build a modern, high-fidelity responsive design system across multiple client apps.
+- Optimized frontend assets and state management, boosting user interactions performance by 40%.
+- Styled custom interactive components with modern micro-animations for high-fidelity interactive systems.
+
+Web Designer | CreativeStudio | 2023 - 2024
+- Designed and built semantic landing pages and e-commerce websites using HTML, CSS, Sass, and JavaScript.
+- Collaborated closely with UI/UX designers to translate Figma design mockups into premium responsive websites.
+
+Education:
+Bachelor of Arts in Web Design & Development | Boston University | 2019 - 2023
